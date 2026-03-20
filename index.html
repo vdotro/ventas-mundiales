@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ventas Mundiales - Gestor de Ventas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-900: #111827;
+            --border-radius: 12px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--gray-900);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: var(--gray-100);
+            color: var(--gray-600);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-tab:hover {
+            background: var(--gray-200);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 40px 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 30px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .header-title p {
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        .btn-new-sale {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-new-sale:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.5s ease-out;
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card.pending {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.for-delivery {
+            border-left-color: var(--primary);
+        }
+
+        .stat-card.delivered {
+            border-left-color: var(--success);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        /* Content sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Sales Grid */
+        .sales-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .sale-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            border-left: 5px solid var(--primary);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .sale-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .sale-card.pending {
+            border-left-color: var(--warning);
+        }
+
+        .sale-card.for-delivery {
+            border-left-color: var(--primary);
+        }
+
+        .sale-card.delivered {
+            border-left-color: var(--success);
+        }
+
+        .sale-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .sale-id {
+            font-weight: 700;
+            color: var(--gray-900);
+            font-size: 16px;
+        }
+
+        .sale-date {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        .sale-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-for-delivery {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-delivered {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .customer-info {
+            background: var(--gray-50);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--gray-600);
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .products-section {
+            background: var(--gray-50);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .products-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gray-900);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 13px;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-name {
+            font-weight: 500;
+            color: var(--gray-900);
+        }
+
+        .product-qty {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .product-price {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .sale-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-top: 2px solid var(--gray-200);
+            margin-bottom: 16px;
+        }
+
+        .total-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--gray-600);
+            font-weight: 600;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sale-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease-out;
+            margin: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--gray-600);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--gray-900);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="tel"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        input[type="tel"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input.error,
+        textarea.error {
+            border-color: var(--danger);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .section-divider {
+            margin: 24px 0;
+            padding: 20px 0;
+            border-top: 2px solid var(--gray-200);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .section-divider h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .product-input-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: flex-end;
+        }
+
+        .product-list {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .product-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .product-list-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-info-name {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .product-info-qty {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .product-remove {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+            padding: 4px 8px;
+            transition: var(--transition);
+            margin-left: 8px;
+        }
+
+        .product-remove:hover {
+            color: #dc2626;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .modal-footer .btn {
+            padding: 12px;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-900);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-600);
+            background: white;
+            border-radius: var(--border-radius);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 16px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .product-input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .sales-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        .generated-id {
+            background: var(--gray-100);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>🌍 Ventas Mundiales</h1>
+                    <p>Gestor completo de ventas de productos</p>
+                </div>
+                <button class="btn-new-sale" onclick="openNewSaleModal()">
+                    ➕ Nueva Venta
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('overview')">📊 Resumen</button>
+            <button class="nav-tab" onclick="switchTab('pending')">⏳ Pendientes</button>
+            <button class="nav-tab" onclick="switchTab('delivery')">🚚 Para Entregar</button>
+            <button class="nav-tab" onclick="switchTab('delivered')">✅ Entregadas</button>
+        </div>
+
+        <!-- Alert -->
+        <div id="alert" class="alert alert-success" style="display: none;">
+            <span id="alertMessage"></span>
+            <button class="alert-close" onclick="closeAlert()">✕</button>
+        </div>
+
+        <!-- RESUMEN TAB -->
+        <div id="overview" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Ventas</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="stat-card pending">
+                    <div class="stat-label">Pendientes</div>
+                    <div class="stat-value" id="statPending">0</div>
+                </div>
+                <div class="stat-card for-delivery">
+                    <div class="stat-label">Para Entregar</div>
+                    <div class="stat-value" id="statDelivery">0</div>
+                </div>
+                <div class="stat-card delivered">
+                    <div class="stat-label">Entregadas</div>
+                    <div class="stat-value" id="statDelivered">0</div>
+                </div>
+            </div>
+
+            <div class="sales-container" id="overviewContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📦</div>
+                    <h3>No hay ventas</h3>
+                    <p>Crea tu primera venta para empezar</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PENDIENTES TAB -->
+        <div id="pending" class="content-section">
+            <div class="sales-container" id="pendingContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⏳</div>
+                    <h3>No hay ventas pendientes</h3>
+                    <p>Las ventas pendientes aparecerán aquí</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARA ENTREGAR TAB -->
+        <div id="delivery" class="content-section">
+            <div class="sales-container" id="deliveryContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🚚</div>
+                    <h3>No hay ventas para entregar</h3>
+                    <p>Las ventas para entregar aparecerán aquí</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENTREGADAS TAB -->
+        <div id="delivered" class="content-section">
+            <div class="sales-container" id="deliveredContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">✅</div>
+                    <h3>No hay ventas entregadas</h3>
+                    <p>Las ventas entregadas aparecerán aquí</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para nueva venta -->
+    <div class="modal" id="newSaleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Nueva Venta</h2>
+                <button class="modal-close" onclick="closeNewSaleModal()">✕</button>
+            </div>
+
+            <form id="newSaleForm" onsubmit="createSale(event)">
+                <!-- Sale Number (Auto-generated) -->
+                <div class="form-group">
+                    <label>Número de Venta</label>
+                    <div class="generated-id" id="saleNumberDisplay">VENTA-2024-000001</div>
+                </div>
+
+                <!-- Products Section -->
+                <div class="section-divider">
+                    <h3>📦 Productos</h3>
+                    
+                    <div class="product-input-group">
+                        <div>
+                            <label for="productName" style="display: block; margin-bottom: 6px;">Producto</label>
+                            <input type="text" id="productName" placeholder="Ej: Laptop">
+                        </div>
+                        <div>
+                            <label for="productQuantity" style="display: block; margin-bottom: 6px;">Cantidad</label>
+                            <input type="number" id="productQuantity" value="1" min="1">
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="addProduct()" style="margin-bottom: 0; grid-column: span 2;">Agregar Producto</button>
+                    </div>
+                    <div class="error-message" id="errorProduct"></div>
+
+                    <div class="product-list" id="productList" style="display: none;"></div>
+                </div>
+
+                <!-- Customer Info Section -->
+                <div class="section-divider">
+                    <h3>👤 Información del Cliente</h3>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="customerName">Nombre del Cliente</label>
+                            <input type="text" id="customerName" placeholder="Ej: Juan García" required>
+                            <div class="error-message" id="errorCustomerName"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Teléfono</label>
+                            <input type="tel" id="customerPhone" placeholder="Ej: +549876543210" required>
+                            <div class="error-message" id="errorCustomerPhone"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerAddress">Dirección de Entrega</label>
+                        <input type="text" id="customerAddress" placeholder="Ej: Calle Principal 123, Piso 4" required>
+                        <div class="error-message" id="errorCustomerAddress"></div>
+                    </div>
+                </div>
+
+                <!-- Sale Status Section (Hidden - Always Pending) -->
+                <input type="hidden" id="saleStatus" value="pending">
+
+                <!-- Total Price Section -->
+                <div class="section-divider">
+                    <h3>💰 Precio Total</h3>
+                    <div class="form-group">
+                        <label for="totalPriceInput">Precio Total de la Venta</label>
+                        <input type="number" id="totalPriceInput" placeholder="0.00" step="0.01" min="0" required>
+                        <div class="error-message" id="errorTotalPrice"></div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeNewSaleModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Venta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let currentProducts = [];
+        let saleCounter = parseInt(localStorage.getItem('saleCounter')) || 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSaleNumber();
+            renderAllSales();
+        });
+
+        // Tab switching
+        function switchTab(tab) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+
+            // Render specific sales
+            if (tab === 'overview') {
+                renderOverview();
+            } else if (tab === 'pending') {
+                renderSalesByStatus('pending');
+            } else if (tab === 'delivery') {
+                renderSalesByStatus('for-delivery');
+            } else if (tab === 'delivered') {
+                renderSalesByStatus('delivered');
+            }
+        }
+
+        // Generate Sale Number
+        function generateSaleNumber() {
+            const date = new Date();
+            const year = date.getFullYear();
+            return `VENTA-${year}-${saleCounter}`;
+        }
+
+        function updateSaleNumber() {
+            const saleNumber = generateSaleNumber();
+            document.getElementById('saleNumberDisplay').textContent = saleNumber;
+        }
+
+        // Open/Close Modal
+        function openNewSaleModal() {
+            document.getElementById('newSaleModal').classList.add('active');
+            currentProducts = [];
+            resetForm();
+            updateSaleNumber();
+        }
+
+        function closeNewSaleModal() {
+            document.getElementById('newSaleModal').classList.remove('active');
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('newSaleForm').reset();
+            currentProducts = [];
+            document.getElementById('productList').style.display = 'none';
+            document.getElementById('productList').innerHTML = '';
+            clearErrors();
+        }
+
+        // Add Product to Form
+        function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const quantity = parseInt(document.getElementById('productQuantity').value);
+
+            clearErrors();
+
+            if (!name) {
+                document.getElementById('errorProduct').textContent = 'Ingresa el nombre del producto';
+                return;
+            }
+            if (!quantity || quantity <= 0) {
+                document.getElementById('errorProduct').textContent = 'La cantidad debe ser mayor a 0';
+                return;
+            }
+
+            const product = {
+                id: Date.now().toString(),
+                name,
+                quantity
+            };
+
+            currentProducts.push(product);
+            renderProductList();
+            updateTotalPrice();
+
+            // Reset inputs
+            document.getElementById('productName').value = '';
+            document.getElementById('productQuantity').value = '1';
+        }
+
+        // Render Product List
+        function renderProductList() {
+            const list = document.getElementById('productList');
+            if (currentProducts.length === 0) {
+                list.style.display = 'none';
+                return;
+            }
+
+            list.style.display = 'block';
+            list.innerHTML = currentProducts.map(p => `
+                <div class="product-list-item">
+                    <div class="product-info">
+                        <div class="product-info-name">${p.name}</div>
+                        <div class="product-info-qty">Cantidad: ${p.quantity}</div>
+                    </div>
+                    <button type="button" class="product-remove" onclick="removeProduct('${p.id}')">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeProduct(id) {
+            currentProducts = currentProducts.filter(p => p.id !== id);
+            renderProductList();
+            updateTotalPrice();
+        }
+
+        // Update Total Price
+        function updateTotalPrice() {
+            // La función está aquí por si en el futuro necesitamos cálculos automáticos
+            // Por ahora, el usuario ingresa el total manualmente
+        }
+
+        // Create Sale
+        function createSale(event) {
+            event.preventDefault();
+
+            const saleNumber = generateSaleNumber();
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            const customerAddress = document.getElementById('customerAddress').value.trim();
+            const totalPrice = parseFloat(document.getElementById('totalPriceInput').value);
+
+            clearErrors();
+
+            if (!customerName) {
+                document.getElementById('errorCustomerName').textContent = 'Nombre requerido';
+                return;
+            }
+            if (!customerPhone) {
+                document.getElementById('errorCustomerPhone').textContent = 'Teléfono requerido';
+                return;
+            }
+            if (!customerAddress) {
+                document.getElementById('errorCustomerAddress').textContent = 'Dirección requerida';
+                return;
+            }
+            if (currentProducts.length === 0) {
+                document.getElementById('errorProduct').textContent = 'Agrega al menos un producto';
+                return;
+            }
+            if (!totalPrice || totalPrice <= 0) {
+                document.getElementById('errorTotalPrice').textContent = 'Ingresa el precio total';
+                return;
+            }
+
+            const newSale = {
+                id: saleNumber,
+                customerName,
+                customerPhone,
+                customerAddress,
+                products: currentProducts,
+                totalAmount: totalPrice,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            sales.push(newSale);
+            saleCounter++;
+            saveSales();
+            
+            // Ir automáticamente a la pestaña de Pendientes
+            switchTab('pending');
+            
+            closeNewSaleModal();
+            showAlert('✅ Venta creada exitosamente', 'success');
+        }
+
+        // Render Overview
+        function renderOverview() {
+            updateStats();
+            const container = document.getElementById('overviewContainer');
+            
+            if (sales.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <h3>No hay ventas</h3>
+                        <p>Crea tu primera venta para empezar</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = sales.map(sale => renderSaleCard(sale)).join('');
+        }
+
+        // Render Sales by Status
+        function renderSalesByStatus(status) {
+            const containers = {
+                'pending': 'pendingContainer',
+                'for-delivery': 'deliveryContainer',
+                'delivered': 'deliveredContainer'
+            };
+
+            const container = document.getElementById(containers[status]);
+            const filteredSales = sales.filter(s => s.status === status);
+
+            if (filteredSales.length === 0) {
+                const messages = {
+                    'pending': 'No hay ventas pendientes',
+                    'for-delivery': 'No hay ventas para entregar',
+                    'delivered': 'No hay ventas entregadas'
+                };
+                const icons = {
+                    'pending': '⏳',
+                    'for-delivery': '🚚',
+                    'delivered': '✅'
+                };
+
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${icons[status]}</div>
+                        <h3>${messages[status]}</h3>
+                        <p>Las ventas de este estado aparecerán aquí</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredSales.map(sale => renderSaleCard(sale)).join('');
+        }
+
+        // Render Single Sale Card
+        function renderSaleCard(sale) {
+            let actionButton = '';
+            
+            if (sale.status === 'pending') {
+                actionButton = `<button class="btn btn-primary" onclick="updateSaleStatus('${sale.id}')">⏳ Marcar para Entregar</button>`;
+            } else if (sale.status === 'for-delivery') {
+                actionButton = `<button class="btn btn-primary" onclick="updateSaleStatus('${sale.id}')">🚚 Marcar Entregada</button>`;
+            } else if (sale.status === 'delivered') {
+                actionButton = ''; // Sin botón de estado, ya está entregada
+            }
+
+            return `
+                <div class="sale-card ${sale.status}">
+                    <div class="sale-header">
+                        <div>
+                            <div class="sale-id">${sale.id}</div>
+                            <div class="sale-date">${formatDate(sale.createdAt)}</div>
+                        </div>
+                        <span class="sale-badge badge-${sale.status}">
+                            ${getStatusLabel(sale.status)}
+                        </span>
+                    </div>
+
+                    <div class="customer-info">
+                        <div class="info-row">
+                            <span class="info-label">Cliente:</span>
+                            <span>${sale.customerName}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Teléfono:</span>
+                            <span>${sale.customerPhone}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Dirección:</span>
+                            <span>${sale.customerAddress}</span>
+                        </div>
+                    </div>
+
+                    <div class="products-section">
+                        <div class="products-title">📦 Productos (${sale.products.length})</div>
+                        ${sale.products.map(p => `
+                            <div class="product-item">
+                                <div>
+                                    <span class="product-name">${p.name}</span>
+                                    <span class="product-qty"> x${p.quantity}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="sale-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$${sale.totalAmount.toFixed(2)}</span>
+                    </div>
+
+                    <div class="sale-actions">
+                        ${actionButton}
+                        <button class="btn btn-danger" onclick="deleteSale('${sale.id}')">
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update Sale Status
+        function updateSaleStatus(saleId) {
+            const sale = sales.find(s => s.id === saleId);
+            if (!sale) return;
+
+            const statusSequence = {
+                'pending': 'for-delivery',
+                'for-delivery': 'delivered',
+                'delivered': 'delivered'
+            };
+
+            sale.status = statusSequence[sale.status];
+            saveSales();
+            renderAllSales();
+        }
+
+        // Delete Sale
+        function deleteSale(saleId) {
+            if (!confirm('¿Estás seguro que deseas eliminar esta venta?')) return;
+            sales = sales.filter(s => s.id !== saleId);
+            saveSales();
+            renderAllSales();
+            showAlert('🗑️ Venta eliminada', 'success');
+        }
+
+        // Render All Sales
+        function renderAllSales() {
+            updateStats();
+            const currentTab = document.querySelector('.nav-tab.active');
+            if (currentTab.getAttribute('onclick').includes('overview')) {
+                renderOverview();
+            } else if (currentTab.getAttribute('onclick').includes('pending')) {
+                renderSalesByStatus('pending');
+            } else if (currentTab.getAttribute('onclick').includes('delivery')) {
+                renderSalesByStatus('for-delivery');
+            } else if (currentTab.getAttribute('onclick').includes('delivered')) {
+                renderSalesByStatus('delivered');
+            }
+        }
+
+        // Update Stats
+        function updateStats() {
+            const total = sales.length;
+            const pending = sales.filter(s => s.status === 'pending').length;
+            const delivery = sales.filter(s => s.status === 'for-delivery').length;
+            const delivered = sales.filter(s => s.status === 'delivered').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statDelivery').textContent = delivery;
+            document.getElementById('statDelivered').textContent = delivered;
+        }
+
+        // Save Sales to LocalStorage
+        function saveSales() {
+            localStorage.setItem('sales', JSON.stringify(sales));
+            localStorage.setItem('saleCounter', saleCounter);
+        }
+
+        // Utilities
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'pending': 'Pendiente',
+                'for-delivery': 'Para Entregar',
+                'delivered': 'Entregada'
+            };
+            return labels[status];
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+        }
+
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            const alertMessage = document.getElementById('alertMessage');
+            alertMessage.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'flex';
+            setTimeout(() => closeAlert(), 5000);
+        }
+
+        function closeAlert() {
+            document.getElementById('alert').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('newSaleModal').addEventListener('click', (e) => {
+            if (e.target.id === 'newSaleModal') {
+                closeNewSaleModal();
+            }
+        });
+    </script>
+</body>
+</html>
